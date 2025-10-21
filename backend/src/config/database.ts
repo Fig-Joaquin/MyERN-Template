@@ -16,7 +16,7 @@ import { env, isProduction, isDevelopment } from "./env";
  * Importar todas las entidades de la base de datos
  * Aquí se deben importar todos los modelos/entidades de la aplicación
  */
-// Importar entidades
+import { User, Person, Professional, ContactMethod } from '../entities';
 
 
 /**
@@ -49,7 +49,7 @@ export const AppDataSource = new DataSource({
    * Entidades de la base de datos
    * Aquí se registran todos los modelos/entidades
    */
-  // entities: [User, Product, etc...] // Descomentar cuando se agreguen entidades
+  entities: [User, Person, Professional, ContactMethod],
 
   /**
    * Sistema de migraciones

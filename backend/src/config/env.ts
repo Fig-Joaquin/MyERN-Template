@@ -61,11 +61,11 @@ const envSchema = z.object({
   DATABASE_URL: z.string().optional(),
   
   /**
-   * Secreto para firmar tokens JWT (opcional)
+   * Secreto para firmar tokens JWT
    * - Debe tener al menos 32 caracteres para seguridad
-   * - Requerido si se implementa autenticación JWT
+   * - Requerido para autenticación JWT
    */
-  JWT_SECRET: z.string().min(32, "JWT_SECRET must be at least 32 characters").optional(),
+  JWT_SECRET: z.string().min(32, "JWT_SECRET must be at least 32 characters"),
 });
 
 /**

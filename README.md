@@ -31,13 +31,35 @@ Este template está dirigido a:
 - **TypeORM** - ORM avanzado para TypeScript y JavaScript
 - **MySQL** - Base de datos relacional robusta
 - **Docker** - Contenedorización para desarrollo y producción
+- **JWT** - Autenticación con JSON Web Tokens
+- **Bcrypt** - Hash seguro de contraseñas
+- **Zod** - Validación de esquemas y datos
 
-### 🛡️ Seguridad
-- **Helmet.js** - Headers de seguridad HTTP
-- **CORS** configurado por entornos
-- **Content Security Policy (CSP)**
-- **Validación de variables de entorno** con Zod
-- **Configuración segura por entornos**
+### � Autenticación y Seguridad
+- ✅ **Sistema JWT completo** - Autenticación basada en tokens
+- ✅ **Hash de contraseñas** - Bcrypt con salt rounds automático
+- ✅ **Middleware de autenticación** - Protección de rutas
+- ✅ **Validación de datos** - Zod para entrada segura
+- ✅ **Helmet.js** - Headers de seguridad HTTP
+- ✅ **CORS** configurado por entornos
+- ✅ **Content Security Policy (CSP)**
+- ✅ **Prevención SQL Injection** - TypeORM parametrizado
+
+### 👥 Gestión de Usuarios
+- ✅ **Registro de usuarios** - Con validación completa
+- ✅ **Login/Logout** - Autenticación JWT
+- ✅ **Perfiles de usuario** - CRUD completo
+- ✅ **Estados de usuario** - Activo, Inactivo, Suspendido, Pendiente
+- ✅ **Relación Person-User** - Datos personales separados
+- ✅ **Soft delete** - Eliminación lógica de usuarios
+
+### 🏗️ Arquitectura Limpia
+- ✅ **Separación de responsabilidades** - Controllers, Services, Middlewares
+- ✅ **Repository Pattern** - Acceso a datos abstracto
+- ✅ **DTO Pattern** - Validación y transferencia de datos
+- ✅ **Respuestas estandarizadas** - API consistente
+- ✅ **Manejo centralizado de errores**
+- ✅ **Código documentado** - JSDoc en español
 
 ### 🔧 Desarrollo y Productividad
 - **Hot Reload** con ts-node-dev para desarrollo
@@ -45,7 +67,8 @@ Este template está dirigido a:
 - **Variables de entorno** validadas y tipadas
 - **Configuración por entornos** (desarrollo/producción/test)
 - **Docker Compose** para base de datos local
-- **Migraciones de base de datos** con TypeORM
+- **TypeScript estricto** - Máxima seguridad de tipos
+- **Documentación completa** - README, API docs, Implementation summary
 
 ### 📁 Arquitectura y Estructura
 ```
@@ -53,12 +76,46 @@ backend/
 ├── src/
 │   ├── app.ts                 # Configuración de Express
 │   ├── server.ts              # Punto de entrada del servidor
-│   └── config/
-│       ├── database.ts        # Configuración de TypeORM
-│       └── env.ts             # Variables de entorno
+│   ├── config/
+│   │   ├── database.ts        # Configuración de TypeORM
+│   │   └── env.ts             # Variables de entorno
+│   ├── entities/
+│   │   ├── Person.ts          # Modelo de Person
+│   │   ├── User.ts            # Modelo de User con auth
+│   │   └── index.ts
+│   ├── dto/
+│   │   ├── auth.dto.ts        # DTOs y validaciones
+│   │   └── index.ts
+│   ├── services/
+│   │   ├── AuthService.ts     # Lógica de auth
+│   │   ├── UserService.ts     # Lógica de users
+│   │   └── index.ts
+│   ├── controllers/
+│   │   ├── AuthController.ts  # Controlador de auth
+│   │   ├── UserController.ts  # Controlador de users
+│   │   └── index.ts
+│   ├── middleware/
+│   │   ├── auth.middleware.ts # Middleware JWT
+│   │   ├── validation.middleware.ts
+│   │   └── index.ts
+│   ├── routes/
+│   │   ├── auth.routes.ts     # Rutas de auth
+│   │   ├── user.routes.ts     # Rutas de users
+│   │   └── index.ts
+│   ├── utils/
+│   │   ├── constants.ts       # Constantes
+│   │   ├── response.helper.ts # Helpers de respuesta
+│   │   └── index.ts
+│   └── types/
+│       ├── auth.types.ts      # Tipos de auth
+│       ├── api.types.ts       # Tipos de API
+│       ├── express.d.ts       # Extensión Express
+│       └── index.ts
 ├── docker-compose.yml         # MySQL en Docker
 ├── package.json
-└── tsconfig.json
+├── tsconfig.json
+├── API_DOCUMENTATION.md       # 📘 Documentación de endpoints
+└── IMPLEMENTATION_SUMMARY.md  # ✅ Resumen de implementación
 ```
 
 ### 🌟 Características Técnicas Avanzadas
@@ -124,7 +181,33 @@ backend/
    npm run dev
    ```
 
-### 🔄 Scripts Disponibles
+6. **Verifica que funciona**
+   ```bash
+   curl http://localhost:3000/health
+   ```
+
+### 🎯 Endpoints Disponibles
+
+#### **Públicos**
+```
+GET    /health              - Health check del servidor
+GET    /                    - Información de la API
+POST   /api/auth/register   - Registro de nuevos usuarios
+POST   /api/auth/login      - Login y obtención de JWT
+```
+
+#### **Protegidos (requieren token JWT)**
+```
+GET    /api/auth/me         - Obtener perfil del usuario autenticado
+GET    /api/users           - Listar todos los usuarios activos
+GET    /api/users/me        - Obtener mi perfil completo
+PATCH  /api/users/me        - Actualizar mi información personal
+GET    /api/users/:id       - Obtener usuario por ID
+```
+
+📘 **Documentación completa de endpoints**: Ver [API_DOCUMENTATION.md](backend/API_DOCUMENTATION.md)
+
+### � Scripts Disponibles
 
 ```bash
 # Desarrollo con hot reload
@@ -135,6 +218,7 @@ npm run build
 
 # Producción (compila y ejecuta)
 npm run start
+```
 
 ### 🗄️ Configuración de Base de Datos
 
@@ -146,12 +230,59 @@ docker-compose up -d
 # Verificar que esté funcionando
 docker-compose ps
 ```
+### 🌐 Ejemplos de Uso
+
+#### **Registro de Usuario**
+```bash
+curl -X POST http://localhost:3000/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{
+    "names": "Juan",
+    "surnames": "Pérez García",
+    "professionalId": 123456789,
+    "email": "juan@example.com",
+    "password": "Password123",
+    "confirmPassword": "Password123"
+  }'
+```
+
+#### **Login**
+```bash
+curl -X POST http://localhost:3000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "juan@example.com",
+    "password": "Password123"
+  }'
+```
+
+#### **Obtener Perfil (requiere token)**
+```bash
+curl -X GET http://localhost:3000/api/auth/me \
+  -H "Authorization: Bearer <tu_token_jwt>"
+```
+
+#### **Actualizar Perfil**
+```bash
+curl -X PATCH http://localhost:3000/api/users/me \
+  -H "Authorization: Bearer <tu_token_jwt>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "names": "Juan Carlos",
+    "surnames": "Pérez Gómez"
+  }'
+```
+
+📘 **Más ejemplos y documentación completa**: Ver [API_DOCUMENTATION.md](backend/API_DOCUMENTATION.md)
+
 ### 🌐 Endpoints Disponibles
 
 Una vez iniciado el servidor, tendrás acceso a:
 
 - **Health Check**: `GET http://localhost:3000/health`
 - **API Base**: `http://localhost:3000/api`
+- **Auth**: `http://localhost:3000/api/auth/*`
+- **Users**: `http://localhost:3000/api/users/*`
 
 ## 🛠️ Desarrollo y Personalización
 

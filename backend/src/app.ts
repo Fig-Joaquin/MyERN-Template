@@ -10,10 +10,12 @@
  */
 
 import express, { Application } from "express"; 
-import {isDevelopment } from "./config/env";
+import { isDevelopment } from "./config/env";
 import morgan from "morgan";
 import helmet from "helmet";
 import cors from "cors";
+import routes from "./routes";
+import { sendError } from "./utils";
 
 // Inicialización de la aplicación Express
 const app: Application = express();
@@ -91,41 +93,76 @@ if (isDevelopment()) {
  * - Propósito: Verificar que el servidor esté funcionando correctamente
  * - Útil para monitoreo y load balancers
  */
-// Health check route
-
+app.get('/health', (_req, res) => {
+  res.status(200).json({
+    status: 'OK',
+    message: 'Server is running',
+    timestamp: new Date().toISOString(),
+    environment: isDevelopment() ? 'development' : 'production',
+  });
+});
 
 /**
  * Ruta raíz de la aplicación
  * - Endpoint: GET /
  * - Propósito: Página de bienvenida o información básica de la API
  */
-// Root route
-
-/**
- * Inicialización de módulos de la aplicación
- * - Aquí se cargan los controladores y servicios
- * - Se configuran las dependencias entre módulos
- */
-// Initialize modules
+app.get('/', (_req, res) => {
+  res.status(200).json({
+    message: 'Welcome to MyERN Backend API',
+    version: '1.0.0',
+    documentation: '/api/docs',
+    health: '/health',
+  });
+});
 
 /**
  * Rutas de la API REST
- * - Todas las rutas de la aplicación se registran aquí
- * - Organizadas por versión (ej: /api/v1/...)
+ * - Todas las rutas de la aplicación se montan bajo /api
+ * - Organizadas por módulos (auth, users, etc.)
  */
-// API routes
-
+app.use('/api', routes);
 
 // =============================================================================
 // MANEJO CENTRALIZADO DE ERRORES
 // =============================================================================
 
 /**
+ * Middleware para rutas no encontradas (404)
+ * - Debe ir después de todas las rutas definidas
+ * - Captura cualquier petición a una ruta no existente
+ */
+app.use((_req, res) => {
+  sendError(
+    res,
+    'Ruta no encontrada',
+    404,
+    'ROUTE_NOT_FOUND',
+    undefined,
+    _req.path
+  );
+});
+
+/**
  * Middleware de manejo de errores global
  * - Captura todos los errores no manejados
  * - Formatea respuestas de error consistentes
  * - Registra errores para debugging y monitoreo
+ * 
+ * NOTA: Este middleware debe tener 4 parámetros para que Express
+ * lo reconozca como error handler
  */
+app.use((error: Error, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  console.error('Error no manejado:', error);
 
+  sendError(
+    res,
+    isDevelopment() ? error.message : 'Error interno del servidor',
+    500,
+    'INTERNAL_ERROR',
+    isDevelopment() ? error.stack : undefined,
+    _req.path
+  );
+});
 
 export default app;
